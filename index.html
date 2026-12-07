@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Del campo a la mesa y de vuelta a la tierra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: explicativo y entretenido, como un reel de divulgación: frases cortas, un dato por paso.
+   IDEA: una sola maqueta de Villa Mercedes que la cámara recorre; la ciudad se arma pieza por pieza.
+   PICTURE: mundo isométrico low-poly (ciudad, relleno, finca, sala, súper Meraki, compostaje) con camiones que circulan.
+   COLOUR and TYPE: pasto verde vivo, gris de rutas, verde Meraki para el círculo, rojo para lo lineal, amarillo para resaltar; Montserrat negrita.
+   LAYOUT: escena a pantalla completa, subtítulo abajo, contador arriba a la izquierda, etiquetas sobre los lugares, tarjeta a la derecha para los números. */
+:root{color-scheme:light;--ink:#14202b;--hl:#ffd23f;--loop:#1f9d55;--bad:#e5484d;--dark:rgba(18,30,24,.86)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#a8d468;font-family:Montserrat,system-ui,sans-serif;color:var(--ink)}
+#w{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter 1s}
+#w.pause{filter:grayscale(.85) brightness(.9)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(10,30,10,.28)),linear-gradient(transparent 70%,rgba(0,0,0,.32))}
+.g{opacity:0;transform:translateY(-6px) scale(.8);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .4s,transform .4s}
+.g.on{opacity:1;transform:none;transition:opacity .5s .55s,transform .9s .55s cubic-bezier(.2,1.6,.4,1)}
+.flow{fill:none;stroke-dasharray:5 4;animation:march 1s linear infinite}
+@keyframes march{to{stroke-dashoffset:-9}}
+.bub{animation:rise 4.4s ease-in infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.95}100%{transform:translateY(-36px);opacity:0}}
+#w.less .bub:nth-of-type(odd){display:none}
+.stm{animation:steam 3.6s ease-out infinite;opacity:0}
+@keyframes steam{0%{transform:translateY(0);opacity:0}20%{opacity:.8}100%{transform:translateY(-14px);opacity:0}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-2.5px)}}
+#cap{position:fixed;left:50%;bottom:7.5vh;transform:translateX(-50%);width:min(92vw,1150px);text-align:center;font-weight:800;font-size:clamp(20px,3.1vw,44px);line-height:1.22;color:#fff;text-shadow:0 0 2px #0b1a10,0 3px 0 rgba(0,0,0,.45),0 0 22px rgba(0,0,0,.55);text-wrap:balance;pointer-events:none}
+#cap span{display:inline-block;opacity:0;transform:translateY(.35em) scale(.92);animation:pop .4s cubic-bezier(.2,1.6,.4,1) forwards}
+body.hp #cap{left:3vw;transform:none;width:calc(94vw - min(460px,40vw) - 3vw);text-align:left;font-size:clamp(18px,2.5vw,36px)}
+#cap .h{color:var(--hl);font-style:normal}
+@keyframes pop{to{opacity:1;transform:none}}
+#ctr{position:fixed;left:22px;top:20px;display:flex;gap:12px;align-items:center;padding:10px 18px 10px 10px;border-radius:44px;background:rgba(18,30,24,.62);backdrop-filter:blur(4px);color:#fff;opacity:0;transform:translateY(-10px);transition:.5s;pointer-events:none}
+#ctr.on{opacity:1;transform:none}
+#ctr svg{width:56px;height:56px;flex:none}
+#ctr.noring{padding-left:20px}#ctr.noring svg{display:none}
+#ring{transition:stroke-dashoffset 1s .4s}
+#cbig{display:block;font-size:clamp(22px,2.6vw,34px);font-weight:900;line-height:1}
+#clab{display:block;font-size:13px;font-weight:700;margin-top:3px;color:#e3f0d3}
+#chips{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.chip{position:absolute;left:0;top:0;will-change:transform}
+.ci{position:relative;padding:8px 13px 9px;background:var(--dark);color:#fff;border-radius:9px;width:max-content;max-width:min(270px,60vw);opacity:0;transform:scale(.6);transform-origin:50% 100%;animation:pop .45s 1s cubic-bezier(.2,1.6,.4,1) forwards}
+.ci b{display:block;font-size:clamp(13px,1.15vw,16px);font-weight:800}
+.ci i{display:block;font-style:normal;font-size:clamp(12px,.95vw,14px);font-weight:500;line-height:1.3;color:#d6ebc4}
+.ci::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:var(--dark)}
+#panel{position:fixed;right:3vw;top:50%;width:min(460px,40vw);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:18px 24px;box-shadow:0 24px 60px rgba(0,0,0,.28);opacity:0;transform:translate(30px,-50%);transition:.6s;pointer-events:none}
+#panel.on{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+#panel h3{margin:0 0 8px;font-size:clamp(18px,1.6vw,24px);line-height:1.15}
+#panel p{margin:5px 0;font-size:clamp(13px,1.05vw,16px);line-height:1.4}
+#panel .row{padding:8px 0;border-top:1px solid #e3e7e3;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both;opacity:0}
+#panel .big{font-size:clamp(24px,2.5vw,38px);font-weight:900;line-height:1;white-space:nowrap}
+.neg{color:var(--bad)}.pos{color:var(--loop)}
+#panel .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#panel .two .big{font-size:clamp(21px,2vw,30px)}
+#panel .key{background:#fff4c7;border-radius:10px;padding:10px 12px;margin-top:4px}
+#panel .src{font-size:12.5px;color:#5d6b63;margin-top:12px}
+#panel .st{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start}
+#panel .st em{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--loop);color:#fff;font-weight:900;display:grid;place-items:center;font-size:18px}
+.ov{position:fixed;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .8s}
+.ov.on{opacity:1}
+#title{background:linear-gradient(rgba(10,30,15,.15),rgba(10,30,15,.55));text-align:center;color:#fff;padding:5vw}
+#title .k{font-size:clamp(12px,1.2vw,16px);font-weight:700;letter-spacing:.02em;margin:0 0 14px}
+#title h1{margin:0;font-size:clamp(34px,6vw,84px);line-height:1.02;font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.35),0 0 30px rgba(0,0,0,.4);text-wrap:balance}
+#title h1 span{color:var(--hl)}
+#title .sub{font-size:clamp(15px,1.7vw,22px);font-weight:700;max-width:760px;margin:16px auto 0;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#title .by{font-size:clamp(13px,1.2vw,16px);font-weight:600;margin-top:26px;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+#title .hint{display:inline-block;margin-top:26px;padding:8px 16px;border-radius:30px;background:rgba(0,0,0,.35);font-size:14px;font-weight:700}
+#fin{background:rgba(12,38,22,.8);backdrop-filter:blur(3px);color:#fff;padding:4vw}
+#fin .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw;align-items:center;width:min(1200px,100%)}
+#fin svg{width:100%;max-height:72vh}
+#fin .q{font-size:clamp(24px,2.9vw,42px);font-weight:900;line-height:1.12;margin:0 0 18px;text-wrap:balance}
+#fin .q span{color:var(--hl)}
+#fin p{font-size:clamp(15px,1.3vw,19px);line-height:1.45;margin:0 0 14px;color:#dcebd2}
+#fin .gr{font-size:clamp(22px,2.4vw,34px);font-weight:900;color:#fff;margin-top:26px}
+#bar{position:fixed;left:0;top:0;height:4px;background:var(--hl);transition:width .6s;z-index:5}
+#nav{position:fixed;right:16px;bottom:14px;display:flex;gap:8px;align-items:center;z-index:6}
+#nav button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(18,30,24,.6);color:#fff;font:800 16px Montserrat,sans-serif;cursor:pointer}
+#nav button:hover{background:rgba(18,30,24,.85)}
+#nav button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+#num{color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 4px #000;margin-right:4px;white-space:nowrap}
+#notes{position:fixed;left:16px;bottom:14px;width:min(520px,62vw);max-height:42vh;overflow:auto;background:rgba(255,255,255,.96);border-radius:12px;padding:12px 16px;font-size:15px;line-height:1.5;display:none;z-index:6;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#notes b{display:block;font-size:12px;color:#5d6b63;margin-bottom:4px}
+body.shownotes #notes{display:block}
+@media(max-width:760px){#panel{right:4vw;left:4vw;width:auto;top:84px;transform:translate(0,20px);max-height:52vh}#panel.on{transform:none}#fin .wrap{grid-template-columns:1fr}#fin svg{max-height:38vh}#ctr{left:12px;top:14px}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<svg id="w" preserveAspectRatio="xMidYMid slice" viewBox="-300 -120 600 340" aria-label="Maqueta animada de Villa Mercedes">
+  <defs>
+    <linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#f3f5f6"/><stop offset=".55" stop-color="#cfd6dc"/><stop offset="1" stop-color="#8d979f"/></linearGradient>
+    <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#4cc06f"/><stop offset="1" stop-color="#1e7a3f"/></linearGradient>
+    <radialGradient id="haze"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <marker id="ag" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="2.5" markerHeight="2.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1f9d55"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="2.5" markerHeight="2.5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e5484d"/></marker>
+  </defs>
+  <g id="world"></g>
+</svg>
+<div id="vig"></div>
+<div id="chips"></div>
+<div id="ctr"><svg viewBox="0 0 56 56"><circle cx="28" cy="28" r="22" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="6"/><circle id="ring" cx="28" cy="28" r="22" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round" transform="rotate(-90 28 28)" stroke-dasharray="138.2" stroke-dashoffset="138.2"/></svg><div><b id="cbig"></b><span id="clab"></span></div></div>
+<div id="cap" aria-live="polite"></div>
+<div id="panel"></div>
+<div id="title" class="ov">
+  <div>
+    <p class="k">Universidad Nacional de Villa Mercedes · Licenciatura en Economía · Economía del Medio Ambiente</p>
+    <h1>Del campo a la mesa<br><span>y de vuelta a la tierra</span></h1>
+    <p class="sub">Economía circular de los alimentos y los residuos orgánicos: una propuesta desde una empresa de Villa Mercedes, San Luis</p>
+    <p class="by">Trabajo Final Integrador · Cesar Luis Lopez · Docentes: Lic. Enrique Matías Ramos y Lic. Damián Riera Bauer · Diciembre de 2026</p>
+    <span class="hint">Avanzá con → o con un clic · N muestra las notas</span>
+  </div>
+</div>
+<div id="fin" class="ov">
+  <div class="wrap">
+    <svg id="ringfig" viewBox="-175 -175 350 350" aria-label="Economía circular de Meraki"></svg>
+    <div>
+      <p class="q">Mientras enterrar los orgánicos no tenga precio, <span>seguirá pareciendo gratis.</span></p>
+      <p>El beneficio social de sacar los orgánicos del entierro supera al privado. Esa brecha justifica que el municipio pague entre USD 21 y USD 33,5 por cada tonelada que no se entierra.</p>
+      <p>“Lo que medimos determina lo que hacemos.” Joseph Stiglitz</p>
+      <p class="gr">Gracias. ¿Preguntas?</p>
+    </div>
+  </div>
+</div>
+<div id="bar"></div>
+<div id="notes"><b>Notas del orador</b><div id="ntext"></div></div>
+<div id="nav">
+  <span id="num"></span>
+  <button id="bn" title="Notas (N)" aria-label="Mostrar u ocultar notas">N</button>
+  <button id="bf" title="Pantalla completa (F)" aria-label="Pantalla completa">⛶</button>
+  <button id="bp" title="Anterior (←)" aria-label="Paso anterior">←</button>
+  <button id="bx" title="Siguiente (→)" aria-label="Paso siguiente">→</button>
+</div>
+<script>
+{
+/* ---------- proyección isométrica y formas ---------- */
+const K=.866,P=(x,y,z=0)=>[(x-y)*K,(x+y)*.5-z];
+const f=n=>Math.round(n*10)/10;
+const pt=p=>{const q=P(...p);return f(q[0])+','+f(q[1])};
+const poly=(ps,fill,o='')=>`<polygon points="${ps.map(pt).join(' ')}" fill="${fill}"${o}/>`;
+const sh=(h,k)=>{const n=parseInt(h.slice(1),16),m=v=>Math.max(0,Math.min(255,Math.round(v*k)));return '#'+((1<<24)|(m(n>>16)<<16)|(m(n>>8&255)<<8)|m(n&255)).toString(16).slice(1)};
+const box=(x,y,w,d,h,c,z=0)=>poly([[x,y+d,z],[x+w,y+d,z],[x+w,y+d,z+h],[x,y+d,z+h]],c[1])+poly([[x+w,y,z],[x+w,y+d,z],[x+w,y+d,z+h],[x+w,y,z+h]],c[2])+poly([[x,y,z+h],[x+w,y,z+h],[x+w,y+d,z+h],[x,y+d,z+h]],c[0]);
+const B=(x,y,w,d,h,col,z=0)=>box(x,y,w,d,h,[sh(col,1.05),sh(col,.93),sh(col,.76)],z);
+const flat=(x,y,w,d,fill,z=0)=>poly([[x,y,z],[x+w,y,z],[x+w,y+d,z],[x,y+d,z]],fill);
+const shadow=(x,y,w,d)=>flat(x-.5,y+.5,w+2.5,d+2.5,'rgba(25,55,10,.2)');
+const faceY=(x0,x1,y,z0,z1,fill)=>poly([[x0,y,z0],[x1,y,z0],[x1,y,z1],[x0,y,z1]],fill);
+const faceX=(x,y0,y1,z0,z1,fill)=>poly([[x,y0,z0],[x,y1,z0],[x,y1,z1],[x,y0,z1]],fill);
+const house=(x,y,w,d,h,r,wc,rc)=>shadow(x,y,w,d)+B(x,y,w,d,h,wc)+
+  poly([[x,y,h],[x+w,y,h],[x+w,y+d/2,h+r],[x,y+d/2,h+r]],sh(rc,.8))+
+  poly([[x,y+d,h],[x+w,y+d,h],[x+w,y+d/2,h+r],[x,y+d/2,h+r]],rc)+
+  poly([[x+w,y,h],[x+w,y+d,h],[x+w,y+d/2,h+r]],sh(wc,.76))+
+  faceY(x+1.2,x+2.6,y+d,1.6,3.2,'#6f8fae')+faceY(x+w-2.8,x+w-1.4,y+d,1.6,3.2,'#6f8fae')+faceX(x+w,y+d/2-.8,y+d/2+.8,0,2.6,'#8a5a3a');
+const cyl=(x,y,r,h,top,body,z=0)=>{const c=P(x,y,z),rx=r*1.2247,ry=r*.7071;return `<path d="M${f(c[0]-rx)},${f(c[1]-h)}v${h}a${f(rx)},${f(ry)} 0 0 0 ${f(2*rx)},0v${-h}z" fill="${body}"/><ellipse cx="${f(c[0])}" cy="${f(c[1]-h)}" rx="${f(rx)}" ry="${f(ry)}" fill="${top}"/>`};
+const tree=(x,y,s=1)=>{const c=P(x,y);return `<ellipse cx="${f(c[0]+1.5*s)}" cy="${f(c[1])}" rx="${f(3.6*s)}" ry="${f(1.6*s)}" fill="rgba(25,55,10,.22)"/><rect x="${f(c[0]-.45*s)}" y="${f(c[1]-4*s)}" width="${f(.9*s)}" height="${f(4*s)}" fill="#6b4f2a"/><circle cx="${f(c[0])}" cy="${f(c[1]-6.4*s)}" r="${f(3.3*s)}" fill="#2d6a2e"/><circle cx="${f(c[0]-1.1*s)}" cy="${f(c[1]-7.4*s)}" r="${f(1.9*s)}" fill="#3f8a3a"/>`};
+const windrow=(x,y,L,W,h)=>poly([[x,y,0],[x+L,y,0],[x+L,y+W/2,h],[x,y+W/2,h]],'#5a3d22')+poly([[x,y+W,0],[x+L,y+W,0],[x+L,y+W/2,h],[x,y+W/2,h]],'#6e4b2a')+poly([[x+L,y,0],[x+L,y+W,0],[x+L,y+W/2,h]],'#4a321c');
+const frustum=(x,y,w,d,h,i)=>poly([[x,y+d,0],[x+w,y+d,0],[x+w-i,y+d-i,h],[x+i,y+d-i,h]],'#7a6a50')+poly([[x+w,y,0],[x+w,y+d,0],[x+w-i,y+d-i,h],[x+w-i,y+i,h]],'#5f533f')+poly([[x+i,y+i,h],[x+w-i,y+i,h],[x+w-i,y+d-i,h],[x+i,y+d-i,h]],'#8d7d60');
+const textY=(x,y,z,s,txt,fill,size)=>{const c=P(x,y,z);return `<text transform="matrix(${K},.5,0,1,${f(c[0])},${f(c[1])})" font-size="${size}" font-weight="900" text-anchor="middle" fill="${fill}" font-family="Montserrat,sans-serif">${txt}</text>`};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const pick=a=>a[Math.floor(rnd()*a.length)];
+
+/* ---------- zonas que no se tapan ---------- */
+const AV=[[15,80,100,166],[96,34,134,70],[14,-56,96,2],[106,-6,134,18],[-50,6,4,58],[-140,76,-80,132],[-120,60,236,80],[86,-215,104,185],[-8,-2,10,80],[-8,-2,96,14],[50,-205,150,-125]];
+const inAV=(x,y,m)=>AV.some(r=>x>r[0]-m&&x<r[2]+m&&y>r[1]-m&&y<r[3]+m);
+
+/* ---------- base: suelo, parcelas, rutas, árboles ---------- */
+let base=poly([[-300,-260],[330,-260],[330,300],[-300,300]],'#9fcd55');
+for(let i=0;i<60&&base.length<60000;i++){const x=-160+rnd()*430,y=-205+rnd()*450,w=18+rnd()*26,d=16+rnd()*24;
+  if([[x,y],[x+w,y],[x,y+d],[x+w,y+d],[x+w/2,y+d/2]].some(p=>inAV(p[0],p[1],2)))continue;
+  base+=flat(x,y,w,d,pick(['#8fc24a','#a9d45f','#86b845','#b5d06a','#c7b57c','#93c650']));}
+const road=(x,y,w,d)=>flat(x,y,w,d,'#a3a8ad');
+base+=road(-114,66,346,8)+road(91,-215,8,400)+road(-2,2,8,64)+road(-2,2,93,8)+road(-114,74,8,8);
+const dash=(a,b)=>{const p=P(...a),q=P(...b);return `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="#f4f4f4" stroke-width=".7" stroke-dasharray="3 3"/>`};
+base+=dash([-114,70],[232,70])+dash([95,-215],[95,185])+dash([2,6],[2,66])+dash([2,6],[91,6]);
+const T=[];
+for(let x=16;x<=94;x+=4.5)T.push([x,-54]);
+for(let y=-30;y<=62;y+=4.5)T.push([-58,y]);
+for(let x=-150;x<=80;x+=5)T.push([x,176]);
+for(let i=0;i<190;i++)T.push([-160+rnd()*430,-205+rnd()*455]);
+base+=T.filter(t=>!inAV(t[0],t[1],5)).sort((a,b)=>a[0]+a[1]-b[0]-b[1]).map(t=>tree(t[0],t[1],.85+rnd()*.4)).join('');
+
+/* ---------- lugares ---------- */
+const G={};
+// Ciudad
+{const L=[];
+ for(let x=22;x<=88;x+=11)for(let y=87;y<=154;y+=11){
+   if((x*7+y*3)%9===0){L.push([x+y,tree(x+4,y+4,1)+tree(x+7,y+2,.8)]);continue}
+   if(y<100&&x<60){const h=12+Math.floor(rnd()*10),c=pick(['#e7e2d8','#d9e2e8','#efe9dd']);let s=shadow(x,y,8,8)+B(x,y,8,8,h,c);
+     for(let z=2;z<h-1;z+=3)s+=faceY(x+1,x+3,y+8,z,z+1.6,'#6f8fae')+faceY(x+5,x+7,y+8,z,z+1.6,'#6f8fae');L.push([x+y,s]);continue}
+   L.push([x+y,house(x,y,8,7,4+rnd()*1.5,2.6,pick(['#f3e9d2','#e9d8c4','#f6f1ea','#dfe8ee','#f1dfcf']),pick(['#c0583b','#a84a33','#7d8a96','#b5653f','#9c5a3c']))]);}
+ G.city=L.sort((a,b)=>a[0]-b[0]).map(a=>a[1]).join('');}
+// Súper Meraki
+G.super=shadow(100,40,24,18)+flat(100,59,24,7,'#8e9499')+[0,1,2,3,4,5].map(k=>flat(101.5+k*4,59.4,.3,3.4,'#e8e8e8')).join('')+
+  B(100,40,24,18,10,'#f4f4f1')+B(104,43,3,3,1.6,'#c9d0d6',10)+B(115,45,4,3,1.8,'#c9d0d6',10)+
+  faceY(102,122,58,1,5.6,'#7fb3d5')+[106,110,114,118].map(x=>faceY(x,x+.3,58,1,5.6,'#e9eef2')).join('')+faceY(110.2,113.8,58,0,4.6,'#4f7fa3')+
+  faceY(103,121,58,6.6,9.4,'#1f9d55')+textY(112,58,7.2,0,'MERAKI','#fff',2.3)+
+  B(103,60.5,2.2,3.6,1.5,'#d33b3b')+B(111.5,60.5,2.2,3.6,1.5,'#3b6fd3')+B(119,61,2.2,3.6,1.5,'#f2c14e');
+G.gondola=B(127,60,.7,.7,9,'#6b7680')+faceY(122,133,60.7,9,14,'#ffd23f')+textY(127.5,60.7,12.2,0,'GÓNDOLA','#14202b',1.5)+textY(127.5,60.7,10.2,0,'SALUDABLE','#14202b',1.5);
+{const c=P(112,49,26);let q=`<g transform="translate(${f(c[0]-6)},${f(c[1]-6)})"><rect width="12" height="12" rx="1.4" fill="#fff" stroke="#14202b" stroke-width=".4"/>`;
+ for(let i=0;i<7;i++)for(let j=0;j<7;j++){const fin=(i<2&&j<2)||(i<2&&j>4)||(i>4&&j<2);if(fin||rnd()<.45)q+=`<rect x="${1+i*1.43}" y="${1+j*1.43}" width="1.43" height="1.43" fill="#14202b"/>`}
+ G.qr=`<g class="bob">${q}</g><text x="6" y="15.6" font-size="2.4" font-weight="900" text-anchor="middle" fill="#14202b" font-family="Montserrat">QR</text></g>`;}
+G.bins=[[126,50],[98.5,60],[62,96],[44,118],[73,130],[30,140]].map(b=>cyl(b[0],b[1],1.1,2.6,'#3fbf68','url(#gb)')).join('');
+// Relleno sanitario
+{let s=frustum(-132,82,44,44,9,7);for(let i=0;i<46;i++){const x=-124+rnd()*29,y=90+rnd()*29;s+=flat(x,y,1+rnd()*2,1+rnd()*2,pick(['#e8e3d3','#4f6f8f','#c94c4c','#6d8f4f','#e0b040','#f4f4f4']),9.05)}
+ s+=B(-116,100,4,3,2,'#f2b134',9)+B(-113.2,100.5,1.4,2,1.5,'#3a3a3a',11);G.relleno=s;}
+{let s='';const c=P(-110,104,9);for(let i=0;i<10;i++){const x=c[0]+(rnd()-.5)*50,y=c[1]+(rnd()-.5)*12;s+=`<g class="bub" style="animation-delay:${(i*.55).toFixed(2)}s"><circle cx="${f(x)}" cy="${f(y)}" r="4.4" fill="#ff7b7b" fill-opacity=".55" stroke="#fff" stroke-width=".5"/><text x="${f(x)}" y="${f(y+.9)}" font-size="3" font-weight="900" fill="#fff" text-anchor="middle" font-family="Montserrat">CH₄</text></g>`}G.ch4=s;}
+// Lejos
+{const c=P(95,-165);G.far=flat(58,-200,28,42,'#b8c76a')+flat(104,-190,30,36,'#c9b27a')+B(106,-160,8,6,5,'#d9dde0')+cyl(116,-150,2.2,10,'#eef1f3','url(#gs)')+cyl(121,-150,2.2,10,'#eef1f3','url(#gs)')+cyl(126,-150,2.2,10,'#eef1f3','url(#gs)')+`<ellipse cx="${f(c[0])}" cy="${f(c[1])}" rx="90" ry="45" fill="url(#haze)"/>`;}
+// Finca
+{let s=flat(38,-40,50,38,'#8b6b43')+shadow(22,-42,12,10)+B(22,-42,12,10,5,'#dff1f7');
+ for(let i=0;i<6;i++)s+=B(23+(i%3)*3.4,-27+Math.floor(i/3)*3.6,2,2,2,'#f2c14e');
+ for(let y=-38,k=0;y<-4;y+=4,k++)s+=B(40,y,46,2,1.3,k%2?'#4f9d3a':'#6dbb45');
+ s+=house(22,-12,8,6,3,2,'#e9d8c4','#a84a33');G.finca=s;}
+// Sala de elaboración
+G.elab=house(112,0,14,12,7,4,'#f6efe4','#b5653f')+B(114,3,1.6,1.6,5,'#9a9a9a',8)+faceY(114.5,123.5,12,4.4,6.4,'#fff7e6')+textY(119,12,4.9,0,'PAN Y CONSERVAS','#6b4a2b',1.15);
+// Planta de compostaje
+{let s=shadow(-32,10,12,8)+B(-32,10,12,8,6,'#d9dde0')+faceY(-28,-24,18,0,4,'#7d8a96');
+ for(const y of [22,30,38,46])s+=windrow(-44,y,36,6,4);
+ const st=[[-38,26],[-22,34],[-30,42],[-16,50],[-40,48],[-12,26]];
+ st.forEach((p,i)=>{const c=P(p[0],p[1],4);s+=`<circle class="stm" style="animation-delay:${(i*.6).toFixed(1)}s" cx="${f(c[0])}" cy="${f(c[1])}" r="2.2" fill="#fff"/>`});
+ G.compost=s;}
+
+/* ---------- líneas: sistema lineal y círculo ---------- */
+const N={finca:P(64,-20,4),elab:P(119,6,8),super:P(112,49,8),city:P(55,118,6),comp:P(-25,34,4)},ctr=[22,48];
+const seg=(a,b,col,mk,bulge=.2)=>{const s=[a[0]+(b[0]-a[0])*.16,a[1]+(b[1]-a[1])*.16],e=[a[0]+(b[0]-a[0])*.84,a[1]+(b[1]-a[1])*.84],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],c=[m[0]+(m[0]-ctr[0])*bulge,m[1]+(m[1]-ctr[1])*bulge],d=`M${f(s[0])},${f(s[1])}Q${f(c[0])},${f(c[1])} ${f(e[0])},${f(e[1])}`;
+  return `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="4.6" stroke-linecap="round"/><path class="flow" d="${d}" stroke="${col}" stroke-width="2.6" stroke-linecap="round" marker-end="url(#${mk})"/>`};
+const ring=['finca','elab','super','city','comp'];
+ring.forEach((k,i)=>G['l'+(i+1)]=seg(N[k],N[ring[(i+1)%5]],'#1f9d55','ag',.25));
+G.linear=seg(P(95,-150,6),N.super,'#e5484d','ar',0)+seg(N.super,N.city,'#e5484d','ar',0)+seg(N.city,P(-110,104,10),'#e5484d','ar',-.1);
+
+/* ---------- camiones ---------- */
+const truckV=(box,cab)=>({
+  px:B(-4,-1.5,6,3,3.4,box)+B(2.2,-1.5,2.2,3,2.6,cab),
+  nx:B(-6.4,-1.5,2.2,3,2.6,cab)+B(-4,-1.5,6,3,3.4,box),
+  py:B(-1.5,-4,3,6,3.4,box)+B(-1.5,2.2,3,2.2,2.6,cab),
+  ny:B(-1.5,-6.4,3,2.2,2.6,cab)+B(-1.5,-4,3,6,3.4,box)});
+const truck=(id,box,cab)=>{const v=truckV(box,cab);return `<g id="${id}" class="g"><g class="pos">${flat(-5,-2.2,10,4.4,'rgba(0,0,0,.18)')}${Object.entries(v).map(([k,s])=>`<g data-d="${k}">${s}</g>`).join('')}</g></g>`};
+const MV=[{id:'gtruck',pts:[[60,70],[-110,70],[-110,80],[-110,70],[60,70]],v:24},
+  {id:'ftruck',pts:[[95,-210],[95,62],[100,62]],v:30,fade:1},
+  {id:'ltruck',pts:[[95,62],[95,70],[2,70],[2,6],[95,6],[95,62]],v:26}];
+
+/* ---------- montar el mundo ---------- */
+const order=['far','relleno','compost','finca','elab','super','gondola','city','bins','qr','linear','l1','l2','l3','l4','l5'];
+document.getElementById('world').innerHTML=base+order.map(k=>`<g id="${k}" class="g">${G[k]}</g>`).join('')+truck('gtruck','#8f9aa3','#e07b2a')+truck('ftruck','#f2f2f2','#d33b3b')+truck('ltruck','#ffffff','#1f9d55')+`<g id="ch4" class="g">${G.ch4}</g>`;
+MV.forEach(m=>{m.el=document.getElementById(m.id);m.pos=m.el.querySelector('.pos');m.vs=[...m.pos.querySelectorAll('[data-d]')];m.L=[];m.T=0;for(let i=1;i<m.pts.length;i++){const l=Math.hypot(m.pts[i][0]-m.pts[i-1][0],m.pts[i][1]-m.pts[i-1][1]);m.L.push(l);m.T+=l}});
+
+/* ---------- guion ---------- */
+const C={aer:[-5,45,540],city:[-56,85,210],cityRel:[-105,45,300],rel:[-185,-8,150],far:[135,25,320],sup:[52,72,150],ring:[0,52,330],finca:[70,12,190],elab:[98,52,130],comp:[-48,2,150]};
+const A={city:[55,118,16],rel:[-110,104,14],sup:[112,49,14],finca:[60,-22,6],elab:[119,6,14],comp:[-25,33,8],far:[95,-150,8]};
+const src='<p class="src">Transferencia de resultados: Naranja y Sturm (2020), CMNUCC (2011) y Farreras y Lauro (2016).</p>';
+const V=[
+ '<div class="row"><div class="big neg">−USD 2,25 M</div><p>para la caja de la empresa, cobrando USD 13,51 por tonelada (lo que hoy cuesta enterrar), al 12%</p></div>',
+ '<div class="row"><div class="big pos">+USD 1,29 M</div><p>para la sociedad, con el CO₂e a USD 50 la tonelada: evita unas 7.300 t de CO₂e por año</p></div>',
+ '<div class="row two"><div><div class="big">USD 23</div><p>por t de CO₂e: desde ahí conviene a la sociedad</p></div><div><div class="big">USD 35</div><p>por t tratada: lo que la empresa necesita cobrar (hoy, 13,51)</p></div></div>',
+ '<div class="row key"><p><b>El municipio paga entre USD 21 y USD 33,5 por tonelada tratada.</b></p><p>Es un subsidio pigouviano: 21 cubre lo que le falta a la empresa y 33,5 es el beneficio externo de cada tonelada.</p></div>'];
+const vp=n=>'<h3>Planta de compostaje de Meraki · VAN a 15 años</h3>'+V.slice(0,n).join('')+src;
+const S=[
+ {cam:[-5,48,600],add:['city','super','relleno','far'],title:1,n:'Buenos días. Mi trabajo se llama “Del campo a la mesa y de vuelta a la tierra”. Parte de algo cotidiano, una empresa de alimentos de Villa Mercedes, y se pregunta qué pasa con los restos de comida de la ciudad.'},
+ {cam:C.city,cap:'Esto es Villa Mercedes: *132.076* personas.',ctr:['132.076','habitantes (Censo 2022)'],n:'Arranco por la escala: 132.076 habitantes según el Censo 2022.'},
+ {cam:[-56,85,235],cap:'Cada vecino tira casi *un kilo* de basura por día.',ctr:['127 t','de basura por día',1],chips:[['city','0,964 kg','por habitante y por día (Secretaría de Ambiente de la Nación)']],n:'El dato oficial para el departamento General Pedernera es 0,964 kg por habitante y por día: unas 127 toneladas diarias.'},
+ {cap:'Y la *mitad* son restos de comida y verdura.',ctr:['64 t','de orgánicos por día',.5],chips:[['city','Orgánicos','la mitad de la basura (PNUMA, 2018)']],n:'Como no hay estudios de composición en la provincia, tomo el 50% orgánico del promedio regional del PNUMA: unas 64 toneladas por día.'},
+ {cam:C.cityRel,add:['gtruck'],cap:'¿Adónde van? Al camión… y *se entierran*.',ctr:['23.200 t','de orgánicos enterrados por año',.5],n:'Hoy no hay un circuito para los orgánicos: van al camión y se entierran. Son unas 23.200 toneladas por año, aunque la Ley provincial IX-0873-2013 ya prevé su compostaje.'},
+ {cam:C.rel,add:['ch4'],cap:'Sin oxígeno no se compostan: se pudren y largan *metano*.',ctr:['0,04 t','de metano por tonelada enterrada'],chips:[['rel','Metano (CH₄)','método oficial de la ONU (CMNUCC, 2011)']],n:'Enterrados, sin oxígeno, los restos no se compostan: se pudren y emiten metano, no CO₂. Con el método oficial de Naciones Unidas, cada tonelada genera 0,04 t de metano.'},
+ {cam:[-185,-8,175],cap:'Son *26.300 t* de CO₂ equivalente por año. Y nadie las paga.',ctr:['26.300 t','de CO₂e por año'],chips:[['rel','Externalidad negativa','el costo lo pagan los vecinos, la salud y las generaciones futuras']],n:'Pasado a CO₂ equivalente, cada tonelada enterrada son 1,13 t de CO₂e: unas 26.300 por año para la ciudad. Nadie paga ese costo: es una externalidad negativa.'},
+ {cam:C.far,add:['ftruck'],cap:'Mientras tanto, la comida llega desde *cientos de kilómetros*.',chips:[['far','Transporte','emisiones y costos en cada viaje']],n:'Del otro lado, la comida fresca viaja cientos de kilómetros: no hay productores locales de este tipo.'},
+ {cam:C.sup,cap:'Y en la góndola abundan los *ultraprocesados*.',ctr:['67,9%','de los adultos con exceso de peso',.679],chips:[['sup','Cara sanitaria','y el 41,1% de los chicos de 5 a 17 años (ENNyS 2, 2019)']],n:'Y en la góndola abunda lo ultraprocesado. El problema ambiental tiene una cara sanitaria: casi 7 de cada 10 adultos tienen exceso de peso.'},
+ {cam:C.aer,add:['linear'],cap:'Es un sistema *lineal*: se produce lejos, se vende, se tira y se entierra.',n:'Es un sistema lineal: en cada eslabón alguien genera un costo que paga otro.'},
+ {cam:[-5,45,610],pause:1,cap:'¿Y si la basura *no fuera el final*?',n:'Pausa. La economía circular propone otra pregunta: qué pasa si el residuo vuelve a ser insumo (Prieto-Sandoval y otros, 2017; Fundación Ellen MacArthur, 2015).'},
+ {cam:C.finca,rm:['linear'],add:['finca'],cap:'Empezamos por una *finca agroecológica* propia.',ctr:['1 de 5','eslabones del círculo',.2],chips:[['finca','Finca','verduras, huevos y miel']],n:'La propuesta es que Meraki controle toda la cadena. Empieza por una finca agroecológica propia.'},
+ {cam:C.elab,add:['elab','l1'],cap:'Lo que sale de la finca se *elabora* al lado: pan y conservas.',ctr:['2 de 5','eslabones del círculo',.4],chips:[['elab','Elaboración','pan y conservas']],n:'Una sala chica elabora pan y conservas con lo que produce la finca.'},
+ {cam:C.sup,add:['l2','gondola'],cap:'Y llega a la *góndola* de Meraki, ordenada por edad y por comida.',ctr:['3 de 5','eslabones del círculo',.6],chips:[['sup','Góndola saludable','sin sellos de advertencia (Ley 27.642)']],n:'La góndola se ordena por edad y por comida del día, priorizando productos sin sellos de la Ley de Etiquetado Frontal. Para bebés, solo marcas certificadas.'},
+ {cam:[52,64,150],add:['qr'],cap:'Cada producto propio lleva un *QR*: de dónde viene y cómo descartar el envase.',chips:[['sup','Código QR','menos asimetría de información']],n:'El QR muestra lote, distancia recorrida, prácticas de producción y cómo descartar el envase. Así se corrige la asimetría de información.'},
+ {cam:C.city,add:['l3'],cap:'Los *hogares* compran informados y separan sus restos.',ctr:['4 de 5','eslabones del círculo',.8],chips:[['city','Hogares','consumo informado']],n:'Los hogares compran sabiendo qué compran y aprenden a separar.'},
+ {cam:[0,50,285],add:['bins'],cap:'Pero todavía queda algo: los *restos orgánicos*.',chips:[['sup','Merma del súper','frutas y verduras que no se venden'],['city','Restos de los hogares','separados en origen']],n:'Pero sigue habiendo restos: la merma del súper y los restos de los hogares.'},
+ {cam:C.comp,add:['compost','l4'],cap:'En vez de enterrarlos, van a la *planta de compostaje* de la empresa.',ctr:['5 de 5','eslabones del círculo',1],chips:[['comp','Compost','se descompone con oxígeno: no hay metano']],n:'En lugar de enterrarse, van a la planta de compostaje de la propia empresa. Con oxígeno, la materia orgánica se descompone sin generar metano.'},
+ {cam:C.ring,add:['l5','ltruck','less'],cap:'Y el compost vuelve a la finca como *abono*. El círculo se cierra.',ctr:['7.300 t','de CO₂e evitadas por año'],chips:[['finca','Abono','el residuo pasa a ser un insumo']],n:'Y el compost vuelve a la finca como abono. El residuo pasa a ser un insumo y se cierra el ciclo biológico. La planta evita unas 7.300 t de CO₂e por año.'},
+ {cam:C.finca,cap:'El suelo deja de ser *sumidero* y vuelve a ser fuente.',chips:[['finca','Suelo','más materia orgánica y más agua retenida frente a la sequía']],n:'Azqueta: el sumidero es una de las funciones de la biósfera y, como tiene precio cero, se sobreutiliza. El compost devuelve al suelo su papel de fuente.'},
+ {cam:[65,50,360],cap:'Un sistema más *resiliente*.',panel:'<h3>Resiliencia</h3><p><b>¿De qué?</b> Del abastecimiento de alimentos frescos y de la fertilidad del suelo.</p><p><b>¿Frente a qué?</b> Subas del combustible, cortes de ruta, inflación y sequía.</p><p><b>Punto débil:</b> depender de una sola finca. Por eso se mantienen proveedores de respaldo.</p><p class="src">Siete principios del Stockholm Resilience Centre.</p>',n:'Resiliencia de qué y frente a qué. El punto débil es la diversidad: por eso se mantienen proveedores de respaldo.'},
+ {cam:[65,50,360],cap:'¿Por qué un solo dueño? Porque así el residuo *tiene comprador*.',panel:'<h3>Coase: un dueño común</h3><p>Hoy el orgánico no tiene comprador, y acordar entre un comercio y un productor tiene costos de transacción.</p><p>Si quien genera el residuo es quien lo necesita como abono, la externalidad pasa a ser <b>costo y beneficio propios</b>.</p><p class="src">Además, en la zona no hay productores de este tipo.</p>',n:'¿Por qué integración vertical? Porque no hay productores de este tipo en la zona y, por Coase, negociar entre agentes distintos tiene costos de transacción. Con un dueño común la externalidad se internaliza.'},
+ {cam:[-20,5,215],cap:'¿Conviene? Para la caja de la empresa, la planta *pierde plata*.',panel:vp(1),n:'Valoro la planta trasladando un proyecto real de Mar del Plata. Si la empresa solo cobra lo que hoy cuesta enterrar, 13,51 dólares por tonelada, pierde 2,25 millones en valor actual.'},
+ {cap:'Para la sociedad, en cambio, *conviene*.',panel:vp(2),n:'Sumando el metano evitado y el bienestar de los hogares (Farreras y Lauro, 2016), el VAN social es positivo.'},
+ {cap:'Esa *brecha* es la externalidad que el mercado no paga.',panel:vp(3),n:'Conviene a la sociedad desde 23 dólares la tonelada de CO₂e. La empresa necesitaría cobrar 35 dólares por tonelada para no perder.'},
+ {cap:'Por eso el *municipio* paga por cada tonelada que no se entierra.',panel:vp(4),n:'Un pago municipal de entre 21 y 33,5 dólares por tonelada: un subsidio pigouviano.'},
+ {cam:C.aer,rm:['finca','elab','compost','l1','l2','l3','l4','l5','gondola','qr','bins','ltruck','less'],add:['linear'],cap:'Alternativa *A*: no cambia nada y todo termina enterrado.',ctr:['A','situación actual: lineal'],n:'Comparo tres alternativas. A es no hacer nada.'},
+ {cam:[-20,40,430],add:['gondola','qr'],cap:'Alternativa *B*: góndola sana, QR, reciclables y donación… pero los orgánicos *se siguen enterrando*.',ctr:['B','circularidad parcial'],chips:[['sup','Poca inversión','mucha mejora en el ciclo técnico'],['rel','Orgánicos','se siguen enterrando']],n:'B mejora mucho con poca inversión, pero los orgánicos se siguen enterrando: sin un dueño común, el residuo no tiene comprador.'},
+ {cam:[0,48,380],rm:['linear'],add:['finca','elab','compost','l1','l2','l3','l4','l5','bins','ltruck','less'],cap:'Alternativa *C*: integración vertical. Es la única que cierra el ciclo.',ctr:['C','circularidad completa'],n:'C suma la finca, la sala y la planta de compostaje. Es la única que cierra el ciclo biológico, con más riesgo.'},
+ {cam:[65,50,380],cap:'Recomendación: avanzar *por etapas*.',panel:'<h3>Avanzar por etapas</h3><div class="row st"><em>1</em><p><b>Ahora: alternativa B.</b> Góndola saludable, QR, reciclables y donación. Poca inversión, una decisión “sin arrepentimiento”.</p></div><div class="row st" style="animation-delay:.25s"><em>2</em><p><b>Piloto de la finca.</b> Escala chica para comprobar que la producción agroecológica funciona.</p></div><div class="row st" style="animation-delay:.5s"><em>3</em><p><b>Cerrar el ciclo.</b> Planta de compostaje propia, con pago municipal por tonelada tratada.</p></div>',n:'Primero B, después un piloto de la finca y recién ahí la planta propia, con el pago municipal por tonelada.'},
+ {cam:[0,48,600],fin:1,n:'La hipótesis se confirma con un matiz: la planta conviene a la sociedad aunque no a la caja de la empresa. Mientras enterrar no tenga precio, va a seguir pareciendo gratis. Muchas gracias.'}];
+
+/* ---------- figura final ---------- */
+{const nodes=[['Finca','alimento fresco'],['Elaboración','pan, conservas'],['Góndola','sana y con QR'],['Hogares','compra informada'],['Compost','abono']],R=118;
+ const p=a=>[R*Math.cos(a*Math.PI/180),R*Math.sin(a*Math.PI/180)];let s=`<circle r="${R}" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="16"/>`;
+ nodes.forEach((n,i)=>{const a=-90+72*i,b=a+72,u=p(a+24),v=p(b-24);s+=`<path class="flow" d="M${f(u[0])},${f(u[1])}A${R},${R} 0 0 1 ${f(v[0])},${f(v[1])}" stroke="#4cc06f" stroke-width="5" marker-end="url(#ag2)"/>`});
+ nodes.forEach((n,i)=>{const c=p(-90+72*i);s+=`<g transform="translate(${f(c[0])},${f(c[1])})"><circle r="44" fill="#fff" stroke="#1f9d55" stroke-width="5"/><text y="-3" font-size="13.5" font-weight="900" text-anchor="middle" fill="#14202b">${n[0]}</text><text y="12" font-size="8.6" font-weight="700" text-anchor="middle" fill="#3d5246">${n[1]}</text></g>`});
+ s+=`<text y="-4" font-size="21" font-weight="900" text-anchor="middle" fill="#fff">Economía</text><text y="20" font-size="21" font-weight="900" text-anchor="middle" fill="#ffd23f">circular</text><text y="40" font-size="11" font-weight="700" text-anchor="middle" fill="#cfe3c4">de Meraki</text>`;
+ document.getElementById('ringfig').innerHTML=`<defs><marker id="ag2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3" markerHeight="3" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4cc06f"/></marker></defs>`+s;}
+
+/* ---------- motor ---------- */
+const $=id=>document.getElementById(id),svg=$('w');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let i=0,cam=S[0].cam.slice(),from=cam.slice(),to=cam.slice(),t0=0,chipEls=[];
+function camAt(n){for(let j=n;j>=0;j--)if(S[j].cam)return S[j].cam;return S[0].cam}
+function onAt(n){const on=new Set();for(let j=0;j<=n;j++){(S[j].add||[]).forEach(a=>on.add(a));(S[j].rm||[]).forEach(a=>on.delete(a))}return on}
+function go(n){
+  i=Math.max(0,Math.min(S.length-1,n));const s=S[i],on=onAt(i);
+  document.querySelectorAll('#world .g').forEach(g=>g.classList.toggle('on',on.has(g.id)));
+  svg.classList.toggle('less',on.has('less'));svg.classList.toggle('pause',!!s.pause);
+  from=cam.slice();to=camAt(i).slice();t0=performance.now();
+  const tk=[];(s.cap||'').split(/(\*[^*]+\*)/).filter(Boolean).forEach(p=>{const h=p[0]==='*';p.replace(/\*/g,'').trim().split(/\s+/).filter(Boolean).forEach(x=>{if(/^[.,:;!?…]+$/.test(x)&&tk.length)tk[tk.length-1].p+=x;else tk.push({x,h,p:''})})});
+  $('cap').innerHTML=tk.map((t,w)=>`<span style="animation-delay:${(.5+w*.07).toFixed(2)}s">${t.h?`<em class="h">${t.x}</em>`:t.x}${t.p}</span>`).join(' ');
+  const c=s.ctr;$('ctr').classList.toggle('on',!!c);
+  if(c){$('cbig').textContent=c[0];$('clab').textContent=c[1];$('ctr').classList.toggle('noring',c[2]==null);$('ring').style.strokeDashoffset=138.2*(1-(c[2]||0))}
+  const ch=s.chips||[];$('chips').innerHTML=ch.map(x=>`<div class="chip"><div class="ci"><b>${x[1]}</b><i>${x[2]}</i></div></div>`).join('');
+  chipEls=[...$('chips').children].map((el,k)=>({el,p:P(...A[ch[k][0]])}));
+  const pn=$('panel');if(s.panel){pn.innerHTML=s.panel;pn.classList.add('on')}else pn.classList.remove('on');document.body.classList.toggle('hp',!!s.panel&&innerWidth>760);
+  $('title').classList.toggle('on',!!s.title);$('fin').classList.toggle('on',!!s.fin);
+  $('bar').style.width=(100*i/(S.length-1))+'%';$('num').textContent=(i+1)+' / '+S.length;
+  $('ntext').textContent=s.n||'';
+  try{history.replaceState(null,'','#p'+(i+1))}catch(e){}
+}
+function frame(now){
+  const k=reduce?1:Math.min(1,(now-t0)/1700),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+  const dist=Math.hypot(to[0]-from[0],to[1]-from[1]),bump=Math.max(0,dist*.8-(from[2]+to[2])/2);
+  cam=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e,from[2]+(to[2]-from[2])*e+bump*Math.sin(Math.PI*e)];
+  const W=cam[2]*(reduce?1:1-.02*Math.sin(now/5000)),H=W*9/16,vx=cam[0]-W/2,vy=cam[1]-H/2;
+  svg.setAttribute('viewBox',`${f(vx)} ${f(vy)} ${f(W)} ${f(H)}`);
+  const sw=innerWidth,shh=innerHeight,sc=Math.max(sw/W,shh/H),ox=(sw-W*sc)/2,oy=(shh-H*sc)/2;
+  chipEls.forEach((c,k)=>{c.el.style.transform=`translate(${(c.p[0]-vx)*sc+ox}px,${(c.p[1]-vy)*sc+oy}px) translate(-50%,calc(-100% - 8px))`});
+  MV.forEach(m=>{if(!m.el.classList.contains('on'))return;let d=(now/1000*m.v)%m.T,j=0;while(j<m.L.length-1&&d>m.L[j]){d-=m.L[j];j++}
+    const a=m.pts[j],b=m.pts[j+1],r=m.L[j]?d/m.L[j]:0,x=a[0]+(b[0]-a[0])*r,y=a[1]+(b[1]-a[1])*r,q=P(x,y);
+    const dir=Math.abs(b[0]-a[0])>Math.abs(b[1]-a[1])?(b[0]>a[0]?'px':'nx'):(b[1]>a[1]?'py':'ny');
+    m.pos.setAttribute('transform',`translate(${f(q[0])},${f(q[1])})`);m.vs.forEach(g=>g.style.display=g.dataset.d===dir?'':'none');
+    if(m.fade){const t=(now/1000*m.v)%m.T;m.pos.style.opacity=Math.min(1,t/10,(m.T-t)/10)}});
+  requestAnimationFrame(frame);
+}
+const next=()=>go(i+1),prev=()=>go(i-1);
+const fs=()=>{const d=document;if(d.fullscreenElement)d.exitFullscreen().catch(()=>{});else d.documentElement.requestFullscreen?.().catch(()=>{})};
+addEventListener('keydown',e=>{if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();next()}else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();prev()}else if(e.key==='Home')go(0);else if(e.key==='End')go(S.length-1);else if(e.key==='n'||e.key==='N')document.body.classList.toggle('shownotes');else if(e.key==='f'||e.key==='F')fs()});
+addEventListener('click',e=>{if(e.target.closest('#nav,#notes,#panel'))return;next()});
+$('bx').onclick=next;$('bp').onclick=prev;$('bf').onclick=fs;$('bn').onclick=()=>document.body.classList.toggle('shownotes');
+const h=/^#p(\d+)$/.exec(location.hash);const start=h?+h[1]-1:0;cam=camAt(start).slice();go(start);from=to=cam.slice();
+addEventListener('hashchange',()=>{const m=/^#p(\d+)$/.exec(location.hash);if(m&&+m[1]-1!==i)go(+m[1]-1)});
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
